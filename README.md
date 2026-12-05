@@ -22,16 +22,16 @@ O projeto está na etapa de definição da proposta. As funcionalidades, a estru
 O mapa inicial considera sete locais: UAC, UED, RU, quadra, contêineres, LDTEA e estacionamento.
 
 ```text
-                  ESTACIONAMENTO
+             ESTACIONAMENTO
 
-       UAC ------------------------- RU
-        |                             |
-        |                           QUADRA
-        |                             |
-       UED ---- CONTÊINERES ------- LDTEA
+       UAC -------------- RU
+        |                   \
+        |                    QUADRA
+        |                       \
+       UED -------- CONTÊINERES -- LDTEA
 ```
 
-O desenho é um esquema simplificado baseado na descrição dos integrantes, sem escala e sem orientação geográfica precisa. As passagens deverão ser verificadas pelos integrantes antes do cadastro definitivo. As conexões do estacionamento ainda precisam ser confirmadas; sua posição no desenho não implica uma conexão com os demais locais.
+O desenho é um esquema simplificado baseado na descrição dos integrantes, sem escala e sem orientação geográfica precisa. O RU fica acima dos contêineres no esquema, enquanto a quadra e o LDTEA ficam na diagonal em relação ao RU. As passagens deverão ser verificadas pelos integrantes antes do cadastro definitivo. As conexões do estacionamento ainda precisam ser confirmadas; sua posição no desenho não implica uma conexão com os demais locais.
 
 As conexões iniciais propostas são:
 
