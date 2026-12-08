@@ -1,6 +1,6 @@
 # G36_Grafos_EDA2-2026.2 — CampusRotas
 
-Projeto de Estrutura de Dados e Algoritmos 2 (EDA2): sistema de linha de comando em Python para consultar caminhos entre locais do campus UnB Gama, utilizando **busca em largura (BFS)**.
+Projeto de Estrutura de Dados e Algoritmos 2 (EDA2): sistema de linha de comando em Python para consultar caminhos entre locais do campus UnB Gama, utilizando **busca em largura (BFS)** e **busca em profundidade (DFS)**.
 
 ## Alunos
 
@@ -11,11 +11,11 @@ Projeto de Estrutura de Dados e Algoritmos 2 (EDA2): sistema de linha de comando
 
 ## Objetivo
 
-Representar locais e passagens do campus como um grafo e aplicar BFS para encontrar um caminho com a menor quantidade de trechos entre uma origem e um destino. O sistema permite bloquear e liberar passagens, simulando mudanças na circulação e permitindo consultar rotas alternativas.
+Representar locais e passagens do campus como um grafo e aplicar BFS para encontrar um caminho com a menor quantidade de trechos entre uma origem e um destino. O sistema permite bloquear e liberar passagens, simulando mudanças na circulação e permitindo consultar rotas alternativas. A DFS aponta as passagens e os locais críticos: aqueles que, se bloqueados, dividem o campus.
 
 ## Estado do projeto
 
-O projeto possui menu interativo, grafo do campus, BFS com reconstrução do caminho, bloqueio e liberação de passagens, exemplos de análise de casos e testes automatizados.
+O projeto possui menu interativo, grafo do campus, BFS com reconstrução do caminho, bloqueio e liberação de passagens, DFS para passagens e locais críticos, exemplos de análise de casos e testes automatizados.
 
 ## Mapa de referência
 
@@ -66,6 +66,20 @@ Em um grafo não ponderado, a BFS encontra um caminho com o **menor número de a
 
 Com lista de adjacência, a busca tem complexidade de tempo **O(V + E)** e memória auxiliar **O(V)**, sendo `V` o número de vértices e `E` o número de arestas.
 
+## Busca em profundidade (DFS)
+
+A DFS explora o grafo indo o mais fundo possível por um caminho antes de voltar. Cada local recebe um **tempo de descoberta**, na ordem em que é visitado, e um valor **low**: o menor tempo de descoberta que ele alcança descendo pela árvore da DFS e usando no máximo uma passagem de volta para um local já visitado.
+
+Com esses dois valores, uma única DFS encontra:
+
+- **Passagens críticas (pontes):** a passagem `u - v` da árvore é crítica quando `low[v] > descoberta[u]`, ou seja, nada abaixo de `v` volta para `u` ou para antes dele. Bloqueá-la isola uma parte do campus.
+- **Locais críticos (pontos de articulação):** a raiz da DFS é crítica se tem dois ou mais filhos; outro local `u` é crítico se algum filho `v` tem `low[v] >= descoberta[u]`. Sem ele, o campus se divide.
+- **Partes do campus (componentes conexos):** cada nova DFS iniciada num local ainda não visitado encontra uma parte separada.
+
+A análise considera apenas as passagens liberadas. No mapa inicial nenhuma passagem é crítica, porque todas fazem parte de algum ciclo. Ao bloquear RU–Quadra, a rota que sobra até a quadra fica frágil: UAC–UED, UED–Contêineres, Contêineres–LDTEA e LDTEA–Quadra passam a ser críticas, assim como os locais UAC, UED, Contêineres e LDTEA.
+
+A DFS visita cada local uma vez e examina cada passagem nos dois sentidos: tempo **O(V + E)** e memória auxiliar **O(V)**.
+
 ## Funcionalidades
 
 - Listar os locais e suas conexões disponíveis.
@@ -73,6 +87,7 @@ Com lista de adjacência, a busca tem complexidade de tempo **O(V + E)** e memó
 - Exibir o caminho encontrado e a quantidade de trechos.
 - Informar quando não houver caminho disponível.
 - Bloquear e liberar passagens existentes.
+- Mostrar as passagens e os locais críticos e em quantas partes o campus está dividido, usando DFS.
 - Validar locais informados e tratar origem igual ao destino como um caminho de zero trechos.
 - Aceitar nomes com letras maiúsculas ou minúsculas, com ou sem acentos.
 - Mostrar a quantidade de vértices processados e entradas de adjacência examinadas na busca.
@@ -89,6 +104,7 @@ Menu:
 2 - Buscar caminho
 3 - Bloquear passagem
 4 - Liberar passagem
+5 - Passagens e locais criticos (DFS)
 0 - Sair
 ```
 
@@ -104,21 +120,35 @@ Total: 3 trechos
 
 Também existe o caminho `UAC -> UED -> CONTÊINERES -> LDTEA`, com três trechos. Ambos são resultados válidos para a BFS. Se a passagem entre RU e quadra for bloqueada, a primeira opção deixa de estar disponível e a busca poderá retornar a rota pelos contêineres.
 
+Exemplo da opção 5 depois de bloquear RU–Quadra:
+
+```text
+Todos os locais estão conectados.
+Passagens críticas (bloquear isola uma parte do campus):
+  LDTEA <-> QUADRA
+  CONTÊINERES <-> LDTEA
+  UED <-> CONTÊINERES
+  UAC <-> UED
+Locais críticos (sem eles o campus se divide): UAC, UED, CONTÊINERES, LDTEA
+```
+
 ## Estrutura do projeto
 
 ```text
 grafo.py          locais, conexões e bloqueios
 bfs.py            busca em largura e reconstrução do caminho
+dfs.py            busca em profundidade: passagens e locais críticos
 main.py           menu de linha de comando
 casos.py          análise de melhor, médio e pior caso observado
 test_grafo.py     testes do grafo e da BFS
 test_casos.py     testes da análise dos casos
+test_dfs.py       testes das passagens e locais críticos
 test_main.py      testes dos fluxos do menu
 requirements.txt  dependências de desenvolvimento
 README.md         proposta e instruções do projeto
 ```
 
-A estrutura do grafo e a BFS são implementadas no projeto. A fila utiliza `collections.deque`, da biblioteca padrão do Python. Não é utilizada uma biblioteca pronta de algoritmos de grafos.
+A estrutura do grafo, a BFS e a DFS são implementadas no projeto. A fila utiliza `collections.deque`, da biblioteca padrão do Python. Não é utilizada uma biblioteca pronta de algoritmos de grafos.
 
 ## Como executar
 
@@ -165,6 +195,7 @@ O contador `visitados` registra os vértices retirados da fila para processament
 - Bloqueio e liberação de passagens nos dois sentidos.
 - Consulta de rota alternativa após um bloqueio.
 - Conexões do estacionamento com o UAC e o RU.
+- Passagens e locais críticos em ciclos, caminhos em linha e após bloqueios, e divisão do campus em partes.
 - Fluxos do menu, recuperação após entradas inválidas e encerramento por interrupção ou fim da entrada.
 
 ## Limitações
