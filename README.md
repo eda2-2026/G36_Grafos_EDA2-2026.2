@@ -2,6 +2,10 @@
 
 Projeto de Estrutura de Dados e Algoritmos 2 (EDA2): sistema de linha de comando em Python para consultar caminhos entre locais do campus UnB Gama, utilizando **busca em largura (BFS)** e **busca em profundidade (DFS)**.
 
+## Vídeo de apresentação
+
+[Assistir à apresentação](https://drive.google.com/file/d/1AANVkAhqT4SMoDif-6hvz07TdhFhQ6IF/view?usp=sharing)
+
 ## Alunos
 
 | Matrícula | Nome |
