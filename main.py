@@ -1,4 +1,5 @@
 from bfs import bfs, formatar_caminho
+from dfs import analisar_criticos, formatar_criticos
 from grafo import criar_mapa_campus
 
 
@@ -8,6 +9,7 @@ MENU = """
 2 - Buscar caminho
 3 - Bloquear passagem
 4 - Liberar passagem
+5 - Passagens e locais criticos (DFS)
 0 - Sair
 """
 
@@ -47,7 +49,14 @@ def liberar(grafo):
     print("Passagem liberada nos dois sentidos.")
 
 
-ACOES = {"1": listar, "2": buscar, "3": bloquear, "4": liberar}
+def criticos(grafo):
+    resultado = analisar_criticos(grafo)
+    print(formatar_criticos(resultado))
+    print(f"Vertices visitados: {resultado.visitados}")
+    print(f"Entradas de adjacencia examinadas: {resultado.arestas_examinadas}")
+
+
+ACOES = {"1": listar, "2": buscar, "3": bloquear, "4": liberar, "5": criticos}
 
 
 def main():
