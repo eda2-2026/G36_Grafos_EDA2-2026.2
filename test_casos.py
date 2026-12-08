@@ -1,3 +1,6 @@
+from itertools import permutations
+
+from bfs import bfs
 from casos import caso_medio, melhor_caso, pior_caso
 from grafo import criar_mapa_campus
 
@@ -8,17 +11,20 @@ def test_melhor_caso_visita_so_a_origem():
     assert r.visitados == 1
 
 
-def test_pior_caso_percorre_o_componente_inteiro():
+def test_pior_caso_tem_maior_numero_de_arestas_examinadas():
     grafo = criar_mapa_campus()
-    _, destino, r = pior_caso(grafo)
-    assert destino == "ESTACIONAMENTO"
-    assert not r.encontrado
-    assert r.arestas_examinadas == 2 * len(grafo.passagens())
+    origem, destino, r = pior_caso(grafo)
+    assert origem != destino
+    assert r.encontrado
+    for a, b in permutations(grafo.locais(), 2):
+        assert bfs(grafo, a, b).arestas_examinadas <= r.arestas_examinadas
 
 
 def test_caso_medio_fica_entre_melhor_e_pior():
     grafo = criar_mapa_campus()
     pares, visitados, arestas = caso_medio(grafo)
     assert pares == 7 * 6
-    assert 1 < visitados < 6
-    assert 1 < arestas < 12
+    melhor = melhor_caso(grafo)[2]
+    pior = pior_caso(grafo)[2]
+    assert melhor.visitados <= visitados <= len(grafo)
+    assert melhor.arestas_examinadas < arestas < pior.arestas_examinadas

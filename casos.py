@@ -33,7 +33,7 @@ def main():
     print(f"Mapa do campus: V = {v} locais, E = {e} passagens\n")
 
     origem, destino, r = melhor_caso(grafo)
-    print(f"Melhor caso: {origem} -> {destino} (destino vizinho da origem)")
+    print(f"Melhor caso entre locais distintos: {origem} -> {destino} (destino vizinho da origem)")
     print(f"  visitados: {r.visitados}, arestas examinadas: {r.arestas_examinadas}\n")
 
     pares, visitados, arestas = caso_medio(grafo)
@@ -42,9 +42,11 @@ def main():
 
     origem, destino, r = pior_caso(grafo)
     situacao = "sem caminho" if not r.encontrado else f"{r.trechos} trechos"
-    print(f"Pior caso: {origem} -> {destino} ({situacao})")
+    print(f"Pior caso observado no mapa: {origem} -> {destino} ({situacao})")
     print(f"  visitados: {r.visitados}, arestas examinadas: {r.arestas_examinadas}")
-    print(f"  a BFS percorre todo o componente da origem: O(V + E), cada passagem vista 2 vezes")
+    print("  Limite de tempo da BFS: O(V + E).")
+    print("  Uma busca sem caminho percorre todo o componente da origem;")
+    print("  cada passagem disponivel desse componente e examinada nos dois sentidos.")
 
 
 if __name__ == "__main__":

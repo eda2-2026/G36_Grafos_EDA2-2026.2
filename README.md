@@ -11,11 +11,11 @@ Projeto de Estrutura de Dados e Algoritmos 2 (EDA2): sistema de linha de comando
 
 ## Objetivo
 
-Representar locais e passagens do campus como um grafo e aplicar BFS para encontrar um caminho com a menor quantidade de trechos entre uma origem e um destino. O sistema também permitirá bloquear e liberar passagens, simulando mudanças na circulação e permitindo consultar rotas alternativas.
+Representar locais e passagens do campus como um grafo e aplicar BFS para encontrar um caminho com a menor quantidade de trechos entre uma origem e um destino. O sistema permite bloquear e liberar passagens, simulando mudanças na circulação e permitindo consultar rotas alternativas.
 
 ## Estado do projeto
 
-O projeto está na etapa de definição da proposta. As funcionalidades, a estrutura de arquivos e os comandos abaixo descrevem a implementação planejada; o programa ainda não está disponível para execução.
+O projeto possui menu interativo, grafo do campus, BFS com reconstrução do caminho, bloqueio e liberação de passagens, exemplos de análise de casos e testes automatizados.
 
 ## Mapa de referência
 
@@ -23,7 +23,7 @@ O mapa inicial considera sete locais: UAC, UED, RU, quadra, contêineres, LDTEA 
 
 ```text
              ESTACIONAMENTO
-
+             /          \
        UAC -------------- RU
         |                   \
         |                    QUADRA
@@ -31,9 +31,9 @@ O mapa inicial considera sete locais: UAC, UED, RU, quadra, contêineres, LDTEA 
        UED -------- CONTÊINERES -- LDTEA
 ```
 
-O desenho é um esquema simplificado baseado na descrição dos integrantes, sem escala e sem orientação geográfica precisa. O RU fica acima dos contêineres no esquema, enquanto a quadra e o LDTEA ficam na diagonal em relação ao RU. As passagens deverão ser verificadas pelos integrantes antes do cadastro definitivo. As conexões do estacionamento ainda precisam ser confirmadas; sua posição no desenho não implica uma conexão com os demais locais.
+O desenho é um esquema simplificado baseado na descrição dos integrantes, sem escala e sem orientação geográfica precisa. O RU fica acima dos contêineres no esquema, enquanto a quadra e o LDTEA ficam na diagonal em relação ao RU. O estacionamento possui passagens para o UAC e para o RU. O mapa cadastrado possui sete vértices e oito arestas e, inicialmente, todos os locais são alcançáveis entre si.
 
-As conexões iniciais propostas são:
+As conexões cadastradas são:
 
 | Origem | Destino |
 | --- | --- |
@@ -43,6 +43,8 @@ As conexões iniciais propostas são:
 | Quadra | LDTEA |
 | UED | Contêineres |
 | Contêineres | LDTEA |
+| Estacionamento | UAC |
+| Estacionamento | RU |
 
 ## Modelagem do grafo
 
@@ -64,7 +66,7 @@ Em um grafo não ponderado, a BFS encontra um caminho com o **menor número de a
 
 Com lista de adjacência, a busca tem complexidade de tempo **O(V + E)** e memória auxiliar **O(V)**, sendo `V` o número de vértices e `E` o número de arestas.
 
-## Funcionalidades planejadas
+## Funcionalidades
 
 - Listar os locais e suas conexões disponíveis.
 - Consultar um caminho entre origem e destino usando BFS.
@@ -72,23 +74,25 @@ Com lista de adjacência, a busca tem complexidade de tempo **O(V + E)** e memó
 - Informar quando não houver caminho disponível.
 - Bloquear e liberar passagens existentes.
 - Validar locais informados e tratar origem igual ao destino como um caminho de zero trechos.
+- Aceitar nomes com letras maiúsculas ou minúsculas, com ou sem acentos.
+- Mostrar a quantidade de vértices processados e entradas de adjacência examinadas na busca.
 
-O mapa inicial será definido no código. Persistência de alterações e interface gráfica ficam fora do escopo inicial.
+O mapa inicial é definido em `grafo.py`. Os bloqueios valem apenas durante a execução atual: ao reabrir o programa, todas as passagens começam liberadas. O sistema não utiliza arquivos de dados ou interface gráfica.
 
 ## Exemplo de uso
 
-Menu planejado:
+Menu:
 
 ```text
 === CampusRotas ===
-1 - Listar locais e conexões
+1 - Listar locais e conexoes
 2 - Buscar caminho
 3 - Bloquear passagem
 4 - Liberar passagem
 0 - Sair
 ```
 
-Exemplo de consulta no grafo proposto:
+Exemplo de consulta no grafo cadastrado:
 
 ```text
 Origem: UAC
@@ -100,29 +104,32 @@ Total: 3 trechos
 
 Também existe o caminho `UAC -> UED -> CONTÊINERES -> LDTEA`, com três trechos. Ambos são resultados válidos para a BFS. Se a passagem entre RU e quadra for bloqueada, a primeira opção deixa de estar disponível e a busca poderá retornar a rota pelos contêineres.
 
-## Estrutura planejada
+## Estrutura do projeto
 
 ```text
 grafo.py          locais, conexões e bloqueios
 bfs.py            busca em largura e reconstrução do caminho
 main.py           menu de linha de comando
+casos.py          análise de melhor, médio e pior caso observado
 test_grafo.py     testes do grafo e da BFS
+test_casos.py     testes da análise dos casos
+test_main.py      testes dos fluxos do menu
 requirements.txt  dependências de desenvolvimento
 README.md         proposta e instruções do projeto
 ```
 
-A estrutura do grafo e a BFS serão implementadas pelos integrantes. A fila poderá utilizar `collections.deque`, da biblioteca padrão do Python.
+A estrutura do grafo e a BFS são implementadas no projeto. A fila utiliza `collections.deque`, da biblioteca padrão do Python. Não é utilizada uma biblioteca pronta de algoritmos de grafos.
 
-## Execução prevista
+## Como executar
 
-Requisito planejado: Python 3.11 ou superior. Os comandos abaixo estarão disponíveis após a implementação dos respectivos arquivos.
+Requisito: Python 3.11 ou superior. Na pasta do projeto, execute:
 
 ```bash
 python3 -m pip install -r requirements.txt
 python3 main.py
 ```
 
-Para executar os testes, será utilizado `pytest`:
+O programa usa apenas a biblioteca padrão do Python. A dependência `pytest`, listada em `requirements.txt`, é necessária somente para executar os testes:
 
 ```bash
 python3 -m pytest
@@ -130,7 +137,25 @@ python3 -m pytest
 
 Em ambientes em que o interpretador é chamado de `python`, substitua `python3` por `python`.
 
-## Testes planejados
+Use a opção `0` para sair. `Ctrl+C` ou o fim da entrada também encerram o programa sem exibir uma pilha de erro.
+
+## Análise dos casos
+
+```bash
+python3 casos.py
+```
+
+O script utiliza o mapa inicial, com todas as passagens liberadas, e apresenta:
+
+- Melhor caso entre locais distintos: destino no primeiro vizinho examinado da origem.
+- Caso médio experimental: média dos contadores para os 42 pares ordenados de locais distintos do mapa.
+- Pior caso observado: o par que exige mais entradas de adjacência examinadas nesse mapa e nessa ordem de vizinhos.
+
+Essa média descreve o mapa cadastrado com todos os pares igualmente considerados; não representa uma análise probabilística para qualquer grafo. O pior caso observado também depende do mapa e da ordem dos vizinhos. O limite geral de tempo da BFS permanece O(V + E). Origem igual ao destino é tratada diretamente, com zero trechos.
+
+O contador `visitados` registra os vértices retirados da fila para processamento. O destino é detectado ao ser descoberto e pode fazer parte do caminho sem entrar nesse contador. Na consulta com origem igual ao destino, o contador é definido como 1. O contador `arestas_examinadas` registra entradas de adjacência percorridas; uma passagem não direcionada pode ser examinada nos dois sentidos. Passagens bloqueadas não entram na lista de vizinhos disponíveis.
+
+## Testes automatizados
 
 - Caminho entre locais vizinhos e entre locais separados por vários trechos.
 - Retorno de um caminho com a menor quantidade de trechos.
@@ -139,6 +164,8 @@ Em ambientes em que o interpretador é chamado de `python`, substitua `python3` 
 - Grafo com ciclos, sem repetir visitas indefinidamente.
 - Bloqueio e liberação de passagens nos dois sentidos.
 - Consulta de rota alternativa após um bloqueio.
+- Conexões do estacionamento com o UAC e o RU.
+- Fluxos do menu, recuperação após entradas inválidas e encerramento por interrupção ou fim da entrada.
 
 ## Limitações
 

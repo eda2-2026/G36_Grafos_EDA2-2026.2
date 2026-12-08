@@ -103,6 +103,8 @@ PASSAGENS_CAMPUS = [
     ("Quadra", "LDTEA"),
     ("UED", "Contêineres"),
     ("Contêineres", "LDTEA"),
+    ("Estacionamento", "UAC"),
+    ("Estacionamento", "RU"),
 ]
 
 

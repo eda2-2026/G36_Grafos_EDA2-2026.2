@@ -9,9 +9,16 @@ def campus():
     return criar_mapa_campus()
 
 
-def test_mapa_tem_sete_locais_e_seis_passagens(campus):
+def test_mapa_tem_sete_locais_e_oito_passagens(campus):
     assert len(campus) == 7
-    assert len(campus.passagens()) == 6
+    assert len(campus.passagens()) == 8
+
+
+def test_estacionamento_ligado_ao_uac_e_ru(campus):
+    assert set(campus.vizinhos("ESTACIONAMENTO")) == {"UAC", "RU"}
+    assert "ESTACIONAMENTO" in campus.vizinhos("UAC")
+    assert "ESTACIONAMENTO" in campus.vizinhos("RU")
+    assert bfs(campus, "ESTACIONAMENTO", "LDTEA").trechos == 3
 
 
 def test_passagem_vale_nos_dois_sentidos(campus):
@@ -83,6 +90,8 @@ def test_origem_igual_ao_destino(campus):
 
 
 def test_sem_caminho(campus):
+    campus.bloquear("ESTACIONAMENTO", "UAC")
+    campus.bloquear("ESTACIONAMENTO", "RU")
     r = bfs(campus, "UAC", "ESTACIONAMENTO")
     assert not r.encontrado
     assert r.trechos is None
@@ -125,16 +134,19 @@ def test_ciclo_nao_repete_visitas():
 
 
 def test_bfs_visita_por_niveis(campus):
-    r = bfs(campus, "UAC", "ESTACIONAMENTO")
+    campus.adicionar_local("ISOLADO")
+    r = bfs(campus, "UAC", "ISOLADO")
     assert r.ordem_visita[:3] == ["UAC", "RU", "UED"]
-    assert set(r.ordem_visita[3:5]) == {"QUADRA", "CONTÊINERES"}
-    assert r.ordem_visita[5] == "LDTEA"
+    assert r.ordem_visita[3] == "ESTACIONAMENTO"
+    assert set(r.ordem_visita[4:6]) == {"QUADRA", "CONTÊINERES"}
+    assert r.ordem_visita[6] == "LDTEA"
 
 
 def test_contadores_sem_caminho_examinam_todas_as_arestas(campus):
-    r = bfs(campus, "UAC", "ESTACIONAMENTO")
-    assert r.visitados == 6
-    assert r.arestas_examinadas == 2 * 6
+    campus.adicionar_local("ISOLADO")
+    r = bfs(campus, "UAC", "ISOLADO")
+    assert r.visitados == 7
+    assert r.arestas_examinadas == 2 * len(campus.passagens())
 
 
 def test_formatar_caminho(campus):
